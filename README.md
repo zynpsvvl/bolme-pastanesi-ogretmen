@@ -76,8 +76,8 @@ Bunun için bir kerelik, yaklaşık 10 dakikalık bir hazırlık gerekiyor. Adı
 1. Google Drive'da boş bir **Google E-Tablo** açın.
 2. Menüden **Uzantılar → Apps Komut Dosyası**'na girin.
 3. Açılan sayfadaki her şeyi silin. Kurulum ekranındaki **"Kodu kopyala"** düğmesiyle kodu alıp buraya yapıştırın ve kaydedin. Kodun kendisi bu depodaki [`Code.gs`](Code.gs) dosyasıdır.
-4. **Dağıt → Yeni dağıtım → Web uygulaması** seçin. "Yürütme" alanında **Ben**, "Erişimi olanlar" alanında **Herkes** olsun. Dağıt'a basın.
-5. Google size bir web uygulaması adresi verir (`https://script.google.com/macros/s/…/exec`). Bu adresi kurulum ekranına yapıştırın.
+4. Sağ üstte **Dağıt → Yeni dağıtım**'a basın. Soldaki "Türü seçin" yazısının yanındaki dişli simgesinden **Web uygulaması**'nı seçin. "Şu kullanıcı olarak çalıştır" alanında **Ben**, "Erişimi olanlar" alanında **Herkes** olsun. Dağıt'a basın.
+5. Google size bir web uygulaması adresi verir (`https://script.google.com/macros/s/…/exec`). Bu adresi kurulum ekranına yapıştırın. İlk bağlantıda uygulama tablonuzu hazırlar; bu bir dakika kadar sürebilir.
 
 Kurulum bitince uygulama size **öğrenci bağlantısını** verir. Bu bağlantıyı velilerle ya da sınıf grubunda paylaşın. Öğrenciler bağlantıdan girip adlarını seçer ve okul numaralarını yazar.
 

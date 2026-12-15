@@ -2966,7 +2966,7 @@ function sheetRehber() {
   return `<ol class="kur-reh">
     <li><b>Yeni bir Google E-Tablo açın.</b> <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> bağlantısı Google hesabınızda boş bir tablo açar. Adını "Bölme Pastanesi" yapabilirsiniz.</li>
     <li><b>Kodu yapıştırın.</b> Tabloda <b>Uzantılar → Apps Komut Dosyası</b>'nı açın. Oradaki birkaç satırı silin, aşağıdaki düğmeyle kopyaladığınız kodu yapıştırın ve <b>Kaydet</b>'e basın.<div class="row"><button data-act="kodKopyala">Kodu kopyala</button><a class="btn" href="Code.gs" target="_blank" rel="noopener">Kodu yeni sekmede aç</a></div></li>
-    <li><b>Web uygulaması olarak yayınlayın.</b> Sağ üstte <b>Dağıt → Yeni dağıtım</b>. Türü <b>Web uygulaması</b> seçin. "Şu kullanıcı olarak çalıştır": <b>Ben</b>, "Erişimi olanlar": <b>Herkes</b>. <b>Dağıt</b>'a basın.</li>
+    <li><b>Web uygulaması olarak yayınlayın.</b> Sağ üstte <b>Dağıt → Yeni dağıtım</b>. Soldaki "Türü seçin" yazısının yanındaki <b>dişli simgesine</b> basıp <b>Web uygulaması</b>'nı seçin. "Şu kullanıcı olarak çalıştır": <b>Ben</b>, "Erişimi olanlar": <b>Herkes</b>. <b>Dağıt</b>'a basın.</li>
     <li><b>İzin verin.</b> Google sizden izin ister. "Google bu uygulamayı doğrulamadı" uyarısı çıkarsa <b>Gelişmiş → (güvenli değil) sayfasına git</b> deyip izin verin. Bu kod sizin hesabınızda, yalnızca sizin tablonuzda çalışır.</li>
     <li><b>Adresi buraya yapıştırın.</b> Dağıtımdan sonra çıkan <b>Web uygulaması URL'sini</b> kopyalayın.<input id="kApi" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(K.api)}"></li>
   </ol>`;
@@ -3010,7 +3010,7 @@ ACT.kur4 = async b => {
     return location.reload();
   }
   if (!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(K.api)) return kErr('Adres "https://script.google.com/macros/s/" ile başlayıp "/exec" ile bitmeli. Dağıtımdan sonra çıkan Web uygulaması URL\'sini kopyalayın.');
-  b.disabled = true; b.textContent = 'Bağlanıyor…';
+  b.disabled = true; b.textContent = 'Tablonuz hazırlanıyor…'; kErr('İlk kurulum bir dakika kadar sürebilir. Lütfen sayfayı kapatmayın.');
   try {
     const res = await fetch(K.api, { method: 'POST', body: JSON.stringify({ action: 'setup', pin: K.pin, list: K.list, metinsiz: K.nt, ogretmen: bilgi }) });
     const r = await res.json();
