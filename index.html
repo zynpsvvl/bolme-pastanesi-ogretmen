@@ -1537,13 +1537,13 @@ var VIDEOS = {
 // Ayarlar her öğretmenin kendi tarayıcısında tutulur. Öğrenci bağlantısı: ?s=<dağıtım kimliği>&o=<öğretmen adı>
 var SABLON_MODU = true;
 function sablonCfg() {
-  var c = null; try { c = JSON.parse(localStorage.getItem('bpCfg')); } catch (e) {}
+  var c = null; try { c = JSON.parse(localStorage.getItem('bpoCfg')); } catch (e) {}
   try {
     var q = new URLSearchParams(location.search), sid = q.get('s');
     if (sid && /^[A-Za-z0-9_-]{20,120}$/.test(sid)) {
       var api = 'https://script.google.com/macros/s/' + sid + '/exec';
       if (!c || c.api !== api) c = { mod: 'sheet', api: api, ogretmen: (q.get('o') || '').slice(0, 60), ogrenci: true };
-      localStorage.setItem('bpCfg', JSON.stringify(c));
+      localStorage.setItem('bpoCfg', JSON.stringify(c));
       history.replaceState(null, '', location.pathname);
     }
   } catch (e) {}
@@ -1561,7 +1561,7 @@ const app = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LS = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
 const SS = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del(k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
-const S = { settings: null, students: [], pin: SS.get('bpPin'), veli: LS.get('bpVeli'), metinsiz: false, muted: !!LS.get('bpMute'), p: null, tdata: null, tab: 'dersler', ivs: [], clean: [], timer: null, mode: null };
+const S = { settings: null, students: [], pin: SS.get('bpoPin'), veli: LS.get('bpoVeli'), metinsiz: false, muted: !!LS.get('bpoMute'), p: null, tdata: null, tab: 'dersler', ivs: [], clean: [], timer: null, mode: null };
 const ACT = {}, PANEL = {}, WIDGET = {}, ACTIVITY = {}, STEP_FN = [], VIS = {};
 const ICON = {
   lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
@@ -1612,7 +1612,7 @@ const SFX = {
     [1047, 1319, 1568, 2093].forEach((f, i) => bell(f, i * .16, .07)); bell(1568, .64, .05); bell(2637, .64, .035); } catch (e) {} }
 };
 ACT.ntAgain = () => { if (ntSay.cue) ntSay(ntSay.cue, true); };
-ACT.mute = b => { S.muted = !S.muted; LS.set('bpMute', S.muted); document.querySelectorAll('[data-act=mute]').forEach(x => { x.textContent = S.muted ? 'Ses: kapalı' : 'Ses: açık'; x.setAttribute('aria-pressed', S.muted); }); if (!S.muted) SFX.pop(); };
+ACT.mute = b => { S.muted = !S.muted; LS.set('bpoMute', S.muted); document.querySelectorAll('[data-act=mute]').forEach(x => { x.textContent = S.muted ? 'Ses: kapalı' : 'Ses: açık'; x.setAttribute('aria-pressed', S.muted); }); if (!S.muted) SFX.pop(); };
 const muteBtn = cls => `<button class="tool mute ${cls || ''}" data-act="mute" aria-pressed="${S.muted}">${S.muted ? 'Ses: kapalı' : 'Ses: açık'}</button>`;
 ACT.fs = () => { if (document.fullscreenElement) document.exitFullscreen(); else (document.documentElement.requestFullscreen ? document.documentElement.requestFullscreen() : Promise.reject()).catch(() => toast('Bu cihaz tam ekranı desteklemiyor')); };
 function confetti(n) { if (reduce) return; const sc = ['#c33932', '#f6b378', '#5d8a3a', '#de775c', '#faeed9']; for (let i = 0; i < (n || 70); i++) { const c = document.createElement('i'); c.className = 'cf'; c.style.cssText = `left:${Math.random() * 100}vw;background:${sc[i % 5]};--x:${(Math.random() - .5) * 200}px;--r:${Math.random() * 900}deg;animation-delay:${Math.random() * .5}s`; document.body.append(c); setTimeout(() => c.remove(), 2600); } }
@@ -1635,7 +1635,7 @@ const ntList = () => (S.settings && Array.isArray(S.settings.metinsiz)) ? S.sett
 const isNT = ad => !!ad && ntList().includes(ad);
 function setNT(v) { v = !!v; if (S.metinsiz === v) return; S.metinsiz = v; const st = document.getElementById('stage'); if (st) st.classList.toggle('nt', v); if (S.rerender) { try { S.rerender(); } catch (e) {} } }
 function defSettings() { const s = { weeks: {}, locks: {}, video: {} }; G.LESSONS.forEach(l => { s.weeks[l.id] = l.w; s.locks[l.id] = false; s.video[l.id] = '0:00'; }); return s; }
-let memDB = null; const DEMO_KEY = typeof SABLON_MODU !== 'undefined' ? 'bpSablonDb' : typeof DEMO_SINIF !== 'undefined' ? 'bpDemoSinif1' : 'bpDemo4';
+let memDB = null; const DEMO_KEY = typeof SABLON_MODU !== 'undefined' ? 'bpoSablonDb' : typeof DEMO_SINIF !== 'undefined' ? 'bpoDemoSinif1' : 'bpoDemo4';
 function db() {
   let d = memDB || LS.get(DEMO_KEY);
   if (!d) {
@@ -1732,7 +1732,7 @@ async function okulHome() {
   stopAll(); S.p = null; S.mode = 'okul'; document.body.classList.add('okul'); kirShow(false);
   view(loadingHtml());
   const r = await api('teacherData', { pin: S.pin });
-  if (!r.ok) { if (r.err === 'pin') { S.pin = null; SS.del('bpPin'); return teacherLogin(); } return view(errHtml()); }
+  if (!r.ok) { if (r.err === 'pin') { S.pin = null; SS.del('bpoPin'); return teacherLogin(); } return view(errHtml()); }
   S.tdata = r; S.settings = r.settings;
   view(`<header class="bar"><button class="back" data-act="home">‹ Pastane</button><div class="pt"><small>Okul modu</small><b>Ders haritası</b></div>${muteBtn()}<button class="tool" data-act="fs">Tam ekran</button><button class="tool pk" data-act="panel">Öğretmen paneli</button><button class="tool" data-act="logout">Çıkış</button></header>
   <main class="shop"><section class="wrap"><div class="maphead"><div><h1>Bugün hangi istasyondayız?</h1><p class="say">İşleyeceğiniz dersin istasyonuna dokunun. Işığı yanan istasyonlar öğrencilerin evde de açık. Kilitleri <b>Öğretmen paneli</b>nden açabilirsiniz.</p></div>${ART.avatar('ayla')}</div>${mapHtml('okul')}</section></main>`);
@@ -1754,7 +1754,7 @@ ACT.pin = async b => {
   if (S.pinBuf.length < 4) return;
   const p = S.pinBuf; S.pinBuf = '';
   const r = await api('teacherLogin', { pin: p });
-  if (r.ok) { S.pin = p; SS.set('bpPin', p); SFX.ding(); return okulHome(); }
+  if (r.ok) { S.pin = p; SS.set('bpoPin', p); SFX.ding(); return okulHome(); }
   SFX.no(); document.getElementById('perr').textContent = r.err === 'kilit' ? 'Çok fazla yanlış deneme. 10 dakika sonra tekrar deneyin.' : 'Şifre yanlış.';
   dots.querySelectorAll('i').forEach(d => d.classList.remove('on')); dots.classList.add('shake'); setTimeout(() => dots.classList.remove('shake'), 500);
 };
@@ -1763,7 +1763,7 @@ async function teacherPanel(tab) {
   if (tab) S.tab = tab; stopAll(); kirShow(false);
   view(loadingHtml());
   const r = await api('teacherData', { pin: S.pin });
-  if (!r.ok) { if (r.err === 'pin') { S.pin = null; SS.del('bpPin'); return teacherLogin(); } return view(errHtml()); }
+  if (!r.ok) { if (r.err === 'pin') { S.pin = null; SS.del('bpoPin'); return teacherLogin(); } return view(errHtml()); }
   S.tdata = r; S.settings = r.settings; renderPanel();
 }
 function renderPanel() {
@@ -1774,7 +1774,7 @@ function renderPanel() {
 }
 ACT.okulHome = () => okulHome();
 ACT.tab = b => { S.tab = b.dataset.t; renderPanel(); };
-ACT.logout = () => { S.pin = null; SS.del('bpPin'); home(); };
+ACT.logout = () => { S.pin = null; SS.del('bpoPin'); home(); };
 const weekList = () => [...new Set(G.LESSONS.map(l => wkOf(l.id)))].sort((a, b) => a - b);
 PANEL.dersler = () => `<p class="note">Dersleri haftalara yerleştirin, sınıfta işledikçe kilidini açın. Açtığınız dersler öğrencilerin ev ekranında hemen açılır; kilitli dersler açılmaz.</p>` +
   weekList().map(w => `<div class="week"><div class="wh"><h3>${w}. hafta</h3><button data-act="weekLock" data-w="${w}" data-v="1">Haftanın tümünü aç</button><button data-act="weekLock" data-w="${w}" data-v="0">Haftayı kilitle</button></div>${G.LESSONS.filter(l => wkOf(l.id) === w).map(lessonRow).join('')}</div>`).join('');
@@ -1893,7 +1893,7 @@ PANEL.ayar = () => `<div class="panel"><h3>Öğretmen şifresini değiştir</h3>
   <div class="panel"><h3>Bağlantı</h3><p>${DEMO ? (typeof SABLON_MODU !== 'undefined' ? '"Sadece sınıfta" modu: sınıf listesi, kilitler ve cevaplar yalnızca bu bilgisayarda tutuluyor.' : 'Deneme modundasınız: Google Sheet bağlı değil, her şey yalnızca bu cihazda tutuluyor. Kurulum rehberindeki adımlarla Sheet\'i bağlayın.') : 'Google Sheet bağlı. Öğrenci listesi, kilitler ve cevaplar oradan okunuyor; kişisel testler Drive\'daki "Bölme – Kişisel Testler" klasörüne kaydediliyor.'}</p></div>`;
 ACT.setPin = async () => {
   const v = document.getElementById('np').value.trim(); if (!/^\d{4}$/.test(v)) return toast('Şifre 4 rakam olmalı');
-  const r = await api('setPin', { pin: S.pin, newPin: v }); if (r.ok) { S.pin = v; SS.set('bpPin', v); toast('Şifre değişti'); } else toast('Değiştirilemedi');
+  const r = await api('setPin', { pin: S.pin, newPin: v }); if (r.ok) { S.pin = v; SS.set('bpoPin', v); toast('Şifre değişti'); } else toast('Değiştirilemedi');
 };
 
 // ================= EV MODU =================
@@ -1912,7 +1912,7 @@ ACT.veliLogin = async () => {
   const ad = document.getElementById('vAd').value, kod = document.getElementById('vKod').value.trim(), er = document.getElementById('verr');
   if (!ad || !kod) return er.textContent = 'Adını seç ve okul numaranı yaz.';
   const r = await api('veliLogin', { ad, kod });
-  if (r.ok) { S.veli = { ad, kod }; LS.set('bpVeli', S.veli); SFX.ding(); veliHome(); }
+  if (r.ok) { S.veli = { ad, kod }; LS.set('bpoVeli', S.veli); SFX.ding(); veliHome(); }
   else { SFX.no(); er.textContent = r.err === 'kilit' ? 'Çok fazla yanlış deneme. 10 dakika sonra tekrar dene.' : 'Okul numarası bu adla eşleşmedi. Öğretmenine danış.'; }
 };
 async function veliHome() {
@@ -1920,7 +1920,7 @@ async function veliHome() {
   view(loadingHtml());
   const [st, rep] = await Promise.all([api('state'), api('studentReport', { ad: S.veli.ad, kod: S.veli.kod })]);
   if (!st.ok) return view(errHtml());
-  if (!rep.ok) { S.veli = null; LS.del('bpVeli'); return veliStart(); }
+  if (!rep.ok) { S.veli = null; LS.del('bpoVeli'); return veliStart(); }
   S.settings = st.settings; const a = rep.report;
   const openL = G.LESSONS.filter(l => S.settings.locks[l.id] && G.READY.includes(l.id)), open = openL.length, today = openL[openL.length - 1];
   view(`<header class="bar"><button class="back" data-act="home">‹ Pastane</button><div class="pt"><small>Ev modu</small><b>Merhaba, ${esc(S.veli.ad)}!</b></div>${muteBtn()}<button class="tool" data-act="veliOut">Çıkış</button></header>
@@ -1929,7 +1929,7 @@ async function veliHome() {
   ${mapHtml('ev', a)}<p class="note">Veliler için: yıldızlar, çocuğunuzun o dersteki doğru cevap oranını gösterir. Ayrıntılı rapor öğretmende.</p></section></main>`);
   kirShow(true); kir(open ? 'Hadi bir istasyon seç!' : 'Yakında görüşürüz!', 'yay');
 }
-ACT.veliOut = () => { S.veli = null; LS.del('bpVeli'); home(); };
+ACT.veliOut = () => { S.veli = null; LS.del('bpoVeli'); home(); };
 
 // ================= UZUN BÖLME GÖSTERİMİ =================
 function divLayout(n, d, shown = Infinity, o = {}) {
@@ -2368,13 +2368,13 @@ const LC = {
 
 
 // ================= SIRADAKİ ÖĞRENCİ (okul modu) =================
-S.autoPick = !!LS.get('bpAutoPick'); S.absent = new Set(); S.who = '';
-function pickedList() { const p = LS.get('bpPicked'); return Array.isArray(p) ? p : []; }
+S.autoPick = !!LS.get('bpoAutoPick'); S.absent = new Set(); S.who = '';
+function pickedList() { const p = LS.get('bpoPicked'); return Array.isArray(p) ? p : []; }
 function pickStudent() {
   const st = (S.tdata && S.tdata.students) || [];
   if (!st.length) return toast('Önce öğretmen panelinden sınıf listesini girin');
   let picked = pickedList(), pool = st.filter(s => !picked.includes(s.kod) && !S.absent.has(s.kod));
-  if (!pool.length) { picked = []; LS.set('bpPicked', picked); pool = st.filter(s => !S.absent.has(s.kod)); toast('Herkes bir kez seçildi, liste yeniden başladı'); }
+  if (!pool.length) { picked = []; LS.set('bpoPicked', picked); pool = st.filter(s => !S.absent.has(s.kod)); toast('Herkes bir kez seçildi, liste yeniden başladı'); }
   if (!pool.length) return toast('Seçilecek öğrenci kalmadı');
   const win = G.pick(pool);
   document.getElementById('pickov')?.remove();
@@ -2384,7 +2384,7 @@ function pickStudent() {
     if (!nm.isConnected) return;
     if (delay > 260 || reduce) {
       nm.textContent = win.ad; nm.classList.add('won'); SFX.ding(); confetti(30);
-      picked.push(win.kod); LS.set('bpPicked', picked); S.who = win.kod; S.whoName = win.ad; setNT(isNT(win.ad));
+      picked.push(win.kod); LS.set('bpoPicked', picked); S.who = win.kod; S.whoName = win.ad; setNT(isNT(win.ad));
       document.querySelectorAll('.pickov button').forEach(b => b.disabled = false);
       const left = st.filter(s => !picked.includes(s.kod) && !S.absent.has(s.kod)).length;
       document.getElementById('pleft').textContent = left ? `Henüz seçilmeyen ${left} öğrenci var.` : 'Herkes bir kez seçildi.';
@@ -2398,9 +2398,9 @@ function pickStudent() {
 }
 ACT.pick = () => pickStudent();
 ACT.pickOk = () => document.getElementById('pickov')?.remove();
-ACT.pickAbsent = () => { const picked = pickedList().filter(x => x !== S.who); LS.set('bpPicked', picked); S.absent.add(S.who); pickStudent(); };
+ACT.pickAbsent = () => { const picked = pickedList().filter(x => x !== S.who); LS.set('bpoPicked', picked); S.absent.add(S.who); pickStudent(); };
 function newTurn() { if (S.p && S.p.ctx === 'sinif' && S.autoPick && S.p.step >= 1 && S.p.step <= 3) pickStudent(); }
-document.addEventListener('change', e => { if (e.target.id === 'autopick') { S.autoPick = e.target.checked; LS.set('bpAutoPick', S.autoPick); if (S.autoPick) pickStudent(); } });
+document.addEventListener('change', e => { if (e.target.id === 'autopick') { S.autoPick = e.target.checked; LS.set('bpoAutoPick', S.autoPick); if (S.autoPick) pickStudent(); } });
 const pickBar = () => S.p && S.p.ctx === 'sinif' ? `<div class="pickbar"><button class="ch" data-act="pick">Sıradaki öğrenci</button><label class="tg"><input type="checkbox" id="autopick" ${S.autoPick ? 'checked' : ''}> Her soruda öğrenci seç</label><span class="pill" id="whochip">${S.whoName ? 'Tahtada: ' + esc(S.whoName.split(' ')[0]) : 'Henüz kimse seçilmedi'}</span></div>` : '';
 
 // ================= ZORLANMA TAKİBİ (ev modu) =================
@@ -2537,9 +2537,9 @@ STEP_FN[4] = el => {
 ACT.race = b => race(document.getElementById('stage'), +b.dataset.m);
 // Yarış süresi: okulda öğretmen seçer (varsayılan 1,5 dk), evde 1,5 dk
 const RACE_SECS = [60, 90, 120, 180];
-const raceSec = () => S.p && S.p.ctx === 'sinif' ? (RACE_SECS.includes(+LS.get('bpRaceSec')) ? +LS.get('bpRaceSec') : 90) : 90;
+const raceSec = () => S.p && S.p.ctx === 'sinif' ? (RACE_SECS.includes(+LS.get('bpoRaceSec')) ? +LS.get('bpoRaceSec') : 90) : 90;
 const dkYaz = s => (s % 60 ? (s / 60).toString().replace('.', ',') : s / 60) + ' dk';
-ACT.raceSec = b => { LS.set('bpRaceSec', +b.dataset.s); SFX.pop(); renderPlayer(); };
+ACT.raceSec = b => { LS.set('bpoRaceSec', +b.dataset.s); SFX.pop(); renderPlayer(); };
 function race(el, m) {
   stopAll(); SFX.ding();
   const types = G.RACE_TYPES[S.p.id] || ['kucuk'], GOAL = 8, cols = ['#eb93a6', '#74382d', '#fbe2c4', '#c33932', '#f6b378', '#d9aa83', '#ed8b48'];
@@ -2593,13 +2593,13 @@ function livePlayer(el, id) {
   const sc = V.scenes, $ = s => el.querySelector(s);
   el.innerHTML = `<div class="vp"><div class="vstage" id="vs"><div class="vcam"><div class="vch" id="vc"></div><div class="vboard" id="vb"></div></div><div class="vsay" id="vsay"></div></div>
     <div class="vctl"><button id="vprev">‹ Geri</button><button id="vrep">🔊 Baştan sesli anlat</button><button class="pk big vnext" id="vnext">İleri ›</button>
-    <label class="tg"><input type="checkbox" id="vauto" ${LS.get('bpAuto') ? 'checked' : ''}> Otomatik oynat</label><button id="vfs">Tam ekran</button></div>
+    <label class="tg"><input type="checkbox" id="vauto" ${LS.get('bpoAuto') ? 'checked' : ''}> Otomatik oynat</label><button id="vfs">Tam ekran</button></div>
     <div class="vdots" id="vdots">${sc.map((s, i) => `<button data-i="${i}" aria-label="Sahne ${i + 1}" class="${s.ask ? 'q' : ''}"></button>`).join('')}</div>
     <p class="vnote" id="vnote">${S.p.ctx === 'sinif' ? 'Her sahne bitince <b>İleri</b>ye basın. Soru sahnelerinde öğrenciler tahtada cevaplar.' : 'Videoları sırayla izle: her video bitince sıradakinin kilidi açılır. Sorudan sonra doğru cevabı görür, sıradaki videoya geçersin. Hepsini izleyince istediğin videoya dönebilirsin.'}</p></div>`;
   let dur = sc.map(s => Math.max(3.5, s.say.length / 15 + .8)), hasAudio = false, audioOK = true, fails = 0, endT = 0;
   let idx = -1, t0 = 0, playing = false, ready = false, raf = 0, autoT = 0, camT = 0, finished = false;
   // Ev modunda videolar sırayla açılır: izlenen videonun ardından bir sonrakinin kilidi açılır (öğrenci başına saklanır)
-  const lockOn = S.p.ctx === 'ev', LK = 'bpSeen_' + ((S.veli && S.veli.kod) || 'x') + '_' + id;
+  const lockOn = S.p.ctx === 'ev', LK = 'bpoSeen_' + ((S.veli && S.veli.kod) || 'x') + '_' + id;
   let open = lockOn ? Math.min(sc.length - 1, +(LS.get(LK) || 0)) : sc.length - 1;
   const unlock = k => { if (!lockOn || k <= open) return; open = Math.min(sc.length - 1, k); LS.set(LK, open); paintDots(); };
   const paintDots = () => $('#vdots').querySelectorAll('button').forEach((b, k) => { const lk = k > open; b.classList.toggle('lk', lk); b.disabled = lk; b.title = lk ? 'Önceki videoyu izleyince açılır' : ''; });
@@ -2689,9 +2689,9 @@ function livePlayer(el, id) {
   S.clean.push(stop);
   $('#vnext').onclick = next;
   $('#vprev').onclick = () => { if (idx > 0) enter(idx - 1); };
-  $('#vrep').onclick = () => { if (S.muted) { S.muted = false; LS.set('bpMute', false); document.querySelectorAll('[data-act=mute]').forEach(b => { b.textContent = 'Ses: açık'; b.setAttribute('aria-pressed', false); }); }
+  $('#vrep').onclick = () => { if (S.muted) { S.muted = false; LS.set('bpoMute', false); document.querySelectorAll('[data-act=mute]').forEach(b => { b.textContent = 'Ses: açık'; b.setAttribute('aria-pressed', false); }); }
     audioOK = true; fails = 0; enter(0); };
-  $('#vauto').onchange = e => { LS.set('bpAuto', e.target.checked); if (e.target.checked && ready) next(); };
+  $('#vauto').onchange = e => { LS.set('bpoAuto', e.target.checked); if (e.target.checked && ready) next(); };
   $('#vdots').querySelectorAll('button').forEach(b => b.onclick = () => { const k = +b.dataset.i; if (k > open) { kir('Önce önceki videoları izle!', 'hmm'); return; } enter(k); });
   $('#vfs').onclick = () => { const v = $('.vp'); (document.fullscreenElement ? document.exitFullscreen().then(() => {}) : v.requestFullscreen ? v.requestFullscreen() : Promise.reject()).catch(() => toast('Bu cihaz tam ekranı desteklemiyor')); };
   enter(0); raf = requestAnimationFrame(frame);
@@ -2898,7 +2898,7 @@ ACTIVITY.adim = (el, a, done) => {
 };
 
 // ================= ÖĞRETMEN SÜRÜMÜ: İLK KURULUM =================
-const cfgSet = c => { try { localStorage.setItem('bpCfg', JSON.stringify(c)); } catch (e) {} };
+const cfgSet = c => { try { localStorage.setItem('bpoCfg', JSON.stringify(c)); } catch (e) {} };
 const ogrAd = () => (CFG && CFG.ogretmen) || '';
 function ogretmenEtiket() { const a = ogrAd(); return a ? `<b>${esc(a)} Öğretmen</b>'in sınıfı · ` : ''; }
 function sablonHome() { if (CFG) return false; kurulum(0); return true; }
@@ -3005,7 +3005,7 @@ ACT.kur4 = async b => {
   const bilgi = { ad: K.ad, okul: K.okul, sinif: K.sinif };
   if (K.mod === 'yerel') {
     const s = defSettings(); s.metinsiz = K.nt.slice();
-    LS.set('bpSablonDb', { pin: K.pin, settings: s, students: K.list.map(x => ({ ad: x.ad, kod: String(x.no) })), rows: [], tests: [] });
+    LS.set('bpoSablonDb', { pin: K.pin, settings: s, students: K.list.map(x => ({ ad: x.ad, kod: String(x.no) })), rows: [], tests: [] });
     cfgSet({ mod: 'yerel', ogretmen: K.ad, okul: K.okul, sinif: K.sinif });
     return location.reload();
   }
@@ -3017,7 +3017,7 @@ ACT.kur4 = async b => {
     if (!r.ok && r.err === 'kurulu') { cfgSet({ mod: 'sheet', api: K.api, ogretmen: K.ad, okul: K.okul, sinif: K.sinif }); toast('Bu tablo daha önce kurulmuş; ona bağlandınız. Panele eski şifrenizle girin.'); return setTimeout(() => location.reload(), 2500); }
     if (!r.ok) throw new Error(r.err || 'hata');
     cfgSet({ mod: 'sheet', api: K.api, ogretmen: K.ad, okul: K.okul, sinif: K.sinif });
-    SS.set('bpPin', K.pin); LS.set('bpKurBitti', 1); location.reload();
+    SS.set('bpoPin', K.pin); LS.set('bpoKurBitti', 1); location.reload();
   } catch (e) {
     b.disabled = false; b.textContent = 'Bağlan ve bitir ›';
     kErr('Tabloya bağlanılamadı. Dağıtımda "Erişimi olanlar: Herkes" seçili mi, izinleri verdiniz mi? Adresi kontrol edip tekrar deneyin.');
@@ -3025,7 +3025,7 @@ ACT.kur4 = async b => {
 };
 ACT.kopyalaLink = async () => { try { await navigator.clipboard.writeText(sablonOgrLink()); toast('Bağlantı kopyalandı'); } catch (e) { toast('Kopyalanamadı; kutudaki adresi seçip kopyalayın'); } };
 // kurulum bittikten sonraki ilk açılışta "Hazırsınız" ekranı
-if (CFG && !CFG.ogrenci && !LS.get('bpKurGoruldu')) { LS.set('bpKurGoruldu', 1); K.ad = CFG.ogretmen || ''; setTimeout(() => kurulum(5), 0); }
+if (CFG && !CFG.ogrenci && !LS.get('bpoKurGoruldu')) { LS.set('bpoKurGoruldu', 1); K.ad = CFG.ogretmen || ''; setTimeout(() => kurulum(5), 0); }
 // Ayarlar sekmesi: öğrenci bağlantısı, Google tablosu bağlama, kurulumu sıfırlama
 const ayarEski = PANEL.ayar;
 PANEL.ayar = () => ayarEski() + `<div class="panel"><h3>Sınıf bilgileri</h3><p>${esc(ogrAd())} Öğretmen${CFG && CFG.okul ? ' · ' + esc(CFG.okul) : ''}${CFG && CFG.sinif ? ' · ' + esc(CFG.sinif) : ''}</p>
@@ -3033,7 +3033,7 @@ PANEL.ayar = () => ayarEski() + `<div class="panel"><h3>Sınıf bilgileri</h3><p
   <div class="row"><button class="danger" data-act="kurSifirla">Kurulumu sıfırla</button></div></div>`;
 ACT.kurSifirla = b => {
   if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'Emin misiniz? Tekrar basın'; return; }
-  ['bpCfg', 'bpSablonDb', 'bpKurGoruldu', 'bpVeli'].forEach(k => LS.del(k)); SS.del('bpPin'); location.reload();
+  ['bpoCfg', 'bpoSablonDb', 'bpoKurGoruldu', 'bpoVeli'].forEach(k => LS.del(k)); SS.del('bpoPin'); location.reload();
 };
 
 // ================= BAŞLAT =================
